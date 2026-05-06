@@ -1,86 +1,77 @@
 #include <iostream>
-#include <iomanip>
 #include <fstream>
 #include <vector>
+#include <string>
 
 using namespace std;
 
-void getAnswers(string filename, char answers[20]);
-void gradeExam(char key[20], char student[20]);
-void writeReport();
+bool getTeams(string filename, vector<string>& vector);
+int findWinner(string team);
 
-char studentAnswers[20];
-char answerKey[20];
-vector<int> incorrectArray;
-
+vector<string> teams;
+vector<string> winners;
+string userTeam;
+string teamFile = "Teams.txt";
+string winnerFile = "WorldSeriesWinners.txt";
 
 int main()
 {
-    string studentFile = "StudentAnswers.txt";
-    string answerFile = "CorrectAnswers.txt";
-    
+    int sentinel = 0;
 
-    getAnswers(studentFile, studentAnswers);
-    getAnswers(answerFile, answerKey);
-
-    gradeExam(answerKey, studentAnswers);
-    
-    writeReport();
-
-}
-
-void getAnswers(string filename, char answers[20]) {
-    ifstream inFile(filename);
-    char answer;
-    int counter = 0;
-
-    if (!inFile) {
-        cout << "Error opening file for reading!" << endl;
-
-        return;
+    if (!getTeams(teamFile, teams)) {
+        return 2;
     }
+    else {
+        getTeams(winnerFile, winners);
 
-    while (inFile >> answer) {
-        
-        answers[counter] = answer;
-        ++counter;
-    }
-
-    return;
-}
-
-
-void gradeExam(char key[20], char student[20]) {
-    for (int i = 0; i < 20; i++) {
-        if (student[i] != key[i]) {
-            incorrectArray.push_back(i);
+        for (int i = 0; i < size(teams); i++) {
+            cout << teams[i] << endl;
         }
     }
 
-    return;
+
+    while (sentinel == 0) {
+        cout << endl << "Enter the name of a team ('quit' to exit program):" << endl;
+        getline(cin, userTeam);
+        if (userTeam == "quit") {
+            sentinel = 1;
+        }
+        else {
+            cout << "The " << userTeam << " have won the World Series " << findWinner(userTeam) << " times.";
+        }
+    }
+    return 0;
 }
 
-void writeReport() {
-    double finalScore;
-    double incorrect;
+// Reads the teams file to a vector
+bool getTeams(string filename, vector<string>& vector) {
+    fstream inFile(filename);
+    string teamName;
 
-    incorrect = incorrectArray.size();
-    finalScore = ((20-incorrect) / 20) * 100;
+    // validates input
+    if (!inFile) {
+        cout << "Error reading document, please restart program.";
+        return false;
+    }
 
-    cout << "Exam Report Details" << endl;
-    cout << "Number of questions missed: " << incorrect << endl;
-    cout << "Missed questions and correct answers:" << endl;
-    cout  << setw(4) << "Question" << setw(20) << "Correct Answer" << setw(20) << "Your Answer" << endl;
+    // reads the file to the vector
+    while (getline(inFile, teamName)) {
+        
+        vector.push_back(teamName);
+    }
+    return true;
+}
 
-    for (int i = 0; i < incorrect; i++) {
-        cout << setw(4) << incorrectArray[i] << setw(20) << answerKey[incorrectArray[i]] << setw(20) << studentAnswers[incorrectArray[i]] << endl;
+// Reads team vector to find # of times won
+int findWinner(string team) {
+    int teamWins = 0;
+
+
+    for (int i = 0; i < size(winners); i++) {
+        if (team == winners[i]) {
+            teamWins++;
+        }
     }
     
-    cout << "Final Score: " << setprecision(4) << showpoint << finalScore << "%" << endl;
-    if (finalScore >= 70) {
-        cout << "You passed the exam.";
-    }
-    else {
-        cout << "You failed the exam.";
-    }
+    return teamWins;
 }
